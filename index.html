@@ -14,7 +14,7 @@
   .logo{font-size:42px;line-height:1}
   h1{margin:7px 0 4px;font-size:34px;letter-spacing:.5px}
   header p{margin:4px 0 15px;font-size:16px}
-  #status{display:inline-block;background:#fff;color:#1f6b16;font-weight:bold;padding:9px 16px;border-radius:999px;margin-bottom:15px}
+  #statusHorario{display:inline-block;background:#fff;color:#1f6b16;font-weight:bold;padding:9px 16px;border-radius:999px;margin-bottom:15px}
   .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
   .chip{background:rgba(255,255,255,.17);border:1px solid rgba(255,255,255,.35);padding:7px 11px;border-radius:999px;font-size:13px}
   a.chip{color:#fff;text-decoration:none;font-weight:bold}
@@ -22,7 +22,7 @@
   nav::-webkit-scrollbar{display:none}
   nav a{color:#1f6b16;text-decoration:none;font-weight:bold;background:#fff;border:1px solid #d9e8cf;padding:9px 14px;border-radius:999px;margin-right:7px;display:inline-block}
   main{max-width:980px;margin:auto;padding:16px 14px 110px}
-  #busca{width:100%;padding:15px 17px;border:2px solid #d9e8cf;border-radius:999px;font-size:16px;background:#fff;outline:none;margin-top:4px}
+  #campoBusca{width:100%;padding:15px 17px;border:2px solid #d9e8cf;border-radius:999px;font-size:16px;background:#fff;outline:none;margin-top:4px}
   section{scroll-margin-top:74px}
   h2{color:#1f6b16;font-size:27px;margin:30px 0 14px;border-left:7px solid #b71c1c;padding-left:11px}
   .grid{display:grid;gap:12px}
@@ -71,7 +71,7 @@
   <div class="logo">🍕</div>
   <h1>SNOOP PIZZARIA</h1>
   <p>Pizzas, calzones e delivery</p>
-  <div id="status">Carregando horário...</div>
+  <div id="statusHorario">Carregando horário...</div>
   <div class="chips">
     <span class="chip">🛵 Somente delivery</span>
     <span class="chip">🕕 Qua a dom, 18h às 00h</span>
@@ -91,7 +91,7 @@
 </nav>
 
 <main>
-  <input id="busca" type="text" placeholder="🔎 Buscar sabor..." oninput="buscar(this.value)">
+  <input id="campoBusca" type="text" placeholder="🔎 Buscar sabor..." oninput="buscarSabor(this.value)">
   <div id="menu"></div>
 
   <section class="como">
@@ -192,12 +192,19 @@
 <div id="toast">Adicionado ao pedido ✅</div>
 
 <script>
-const WHATSAPP = "5585997893773";
-const TAXA = 3;
-const CAT = "Cat" + "upiry";
-const BAIRROS = ["Bom Jardim","Granja Lisboa","Granja Portugal"];
+window.onerror = function(mensagem){
+  var el = document.getElementById("statusHorario");
+  if(el){ el.textContent = "Erro no site: " + mensagem; }
+};
+</script>
 
-const BORDAS = [
+<script>
+var WHATSAPP = "5585997893773";
+var TAXA = 3;
+var CAT = "Cat" + "upiry";
+var BAIRROS = ["Bom Jardim","Granja Lisboa","Granja Portugal"];
+
+var BORDAS = [
   ["Sem borda", 0],
   ["Borda de requeijão", 3.99],
   [CAT + " original", 12],
@@ -205,7 +212,7 @@ const BORDAS = [
   ["Creme cheese", 12]
 ];
 
-const MENU = [
+var MENU = [
   {id:"pizzas", titulo:"Pizzas", icone:"🍕", itens:[
     ["Mussarela",29.90,"Molho de tomate, mussarela e orégano.","pizza"],
     ["Calabresa",30.90,"Molho de tomate, mussarela, calabresa, cebola e orégano.","pizza"],
@@ -245,30 +252,45 @@ const MENU = [
     ["Creme cheese",12,"Escolha ao adicionar sua pizza.","info"]
   ]},
   {id:"refrigerantes", titulo:"Refrigerantes", icone:"🥤", itens:[
-    ["Guaraná ou 【entity-Pepsi¦canonical_name=Pepsi】 1L",8,"Informe o sabor na observação do pedido."],
-    ["【entity-Coca-Cola¦canonical_name=Coca-Cola】 1L",11,""],
+    ["Guaraná ou Pepsi 1L",8,"Informe o sabor na observação do pedido."],
+    ["Coca-Cola 1L",11,""],
     ["Refrigerante 2L",15,"Informe o sabor na observação do pedido."],
     ["Refrigerante lata",6,"Informe o sabor na observação do pedido."]
   ]}
 ];
 
-let carrinho = [];
-let pizzaAtual = null;
+var carrinho = [];
+var pizzaAtual = null;
 
 function dinheiro(valor){
   return valor.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 }
 
 function semAcento(texto){
-  return texto.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+  return texto.toLowerCase()
+    .replace(/[áàâãä]/g,"a")
+    .replace(/[éèêë]/g,"e")
+    .replace(/[íìîï]/g,"i")
+    .replace(/[óòôõö]/g,"o")
+    .replace(/[úùûü]/g,"u")
+    .replace(/ç/g,"c");
+}
+
+function somenteNumeros(texto){
+  var resultado = "";
+  for(var i = 0; i < texto.length; i++){
+    var letra = texto.charAt(i);
+    if(letra >= "0" && letra <= "9"){ resultado += letra; }
+  }
+  return resultado;
 }
 
 function montarMenu(){
-  let html = "";
+  var html = "";
   MENU.forEach(function(secao,s){
     html += '<section class="secao" id="'+secao.id+'"><h2>'+secao.icone+' '+secao.titulo+'</h2><div class="grid">';
     secao.itens.forEach(function(item,i){
-      const busca = semAcento(secao.titulo + " " + item[0] + " " + item[2]);
+      var busca = semAcento(secao.titulo + " " + item[0] + " " + item[2]);
       html += '<article class="item" data-busca="'+busca+'">';
       html += '<div class="topo"><h3>'+item[0]+'</h3><span class="preco">'+dinheiro(item[1])+'</span></div>';
       if(item[2]){ html += '<p>'+item[2]+'</p>'; }
@@ -281,7 +303,7 @@ function montarMenu(){
   });
   document.getElementById("menu").innerHTML = html;
 
-  let bordasHtml = "";
+  var bordasHtml = "";
   BORDAS.forEach(function(borda,i){
     bordasHtml += '<label class="opcao"><span>';
     bordasHtml += '<input type="radio" name="borda" value="'+i+'"'+(i===0?' checked':'')+'> '+borda[0];
@@ -290,21 +312,24 @@ function montarMenu(){
   document.getElementById("listaBordas").innerHTML = bordasHtml;
 }
 
-function buscar(texto){
+function buscarSabor(texto){
   texto = semAcento(texto);
-  document.querySelectorAll(".item").forEach(function(card){
-    card.style.display = card.dataset.busca.includes(texto) ? "" : "none";
+  var cards = document.querySelectorAll(".item");
+  cards.forEach(function(card){
+    card.style.display = card.getAttribute("data-busca").indexOf(texto) >= 0 ? "" : "none";
   });
-  document.querySelectorAll(".secao").forEach(function(secao){
-    const visivel = Array.from(secao.querySelectorAll(".item")).some(function(card){
-      return card.style.display !== "none";
+  var secoes = document.querySelectorAll(".secao");
+  secoes.forEach(function(secao){
+    var visivel = false;
+    secao.querySelectorAll(".item").forEach(function(card){
+      if(card.style.display !== "none"){ visivel = true; }
     });
     secao.style.display = visivel ? "" : "none";
   });
 }
 
 function adicionar(s,i){
-  const item = MENU[s].itens[i];
+  var item = MENU[s].itens[i];
   if(item[3] === "pizza"){
     pizzaAtual = item;
     document.getElementById("bordaTitulo").textContent = item[0]+" • "+dinheiro(item[1]);
@@ -316,18 +341,21 @@ function adicionar(s,i){
 }
 
 function confirmarPizza(){
-  const escolha = document.querySelector('input[name="borda"]:checked');
-  const borda = BORDAS[Number(escolha.value)];
+  var escolha = document.querySelector('input[name="borda"]:checked');
+  var borda = BORDAS[Number(escolha.value)];
   colocarNoCarrinho(pizzaAtual[0], pizzaAtual[1] + borda[1], borda[0]);
   fecharModal("bordaModal");
 }
 
 function colocarNoCarrinho(nome,preco,extra){
-  const achou = carrinho.find(function(x){ return x.nome===nome && x.extra===extra; });
+  var achou = null;
+  carrinho.forEach(function(x){
+    if(x.nome === nome && x.extra === extra){ achou = x; }
+  });
   if(achou){ achou.qtd++; }
   else{ carrinho.push({nome:nome,preco:preco,extra:extra,qtd:1}); }
   atualizarCarrinho();
-  const toast = document.getElementById("toast");
+  var toast = document.getElementById("toast");
   toast.style.display = "block";
   setTimeout(function(){ toast.style.display = "none"; },1400);
 }
@@ -339,13 +367,13 @@ function mudarQtd(i,delta){
 }
 
 function atualizarCarrinho(){
-  let qtd = 0;
-  let subtotal = 0;
+  var qtd = 0;
+  var subtotal = 0;
   carrinho.forEach(function(x){
     qtd += x.qtd;
     subtotal += x.preco * x.qtd;
   });
-  const taxa = carrinho.length ? TAXA : 0;
+  var taxa = carrinho.length ? TAXA : 0;
 
   document.getElementById("carrinhoBtn").style.display = carrinho.length ? "flex" : "none";
   document.getElementById("carrinhoQtd").textContent = "🛒 "+qtd+(qtd===1 ? " item" : " itens");
@@ -354,7 +382,7 @@ function atualizarCarrinho(){
   if(!carrinho.length){
     document.getElementById("itensCarrinho").innerHTML = "<p>Seu carrinho está vazio.</p>";
   }else{
-    let html = "";
+    var html = "";
     carrinho.forEach(function(x,i){
       html += '<div class="linha"><div><strong>'+x.nome+'</strong>';
       if(x.extra && x.extra !== "Sem borda"){ html += '<small>'+x.extra+'</small>'; }
@@ -373,57 +401,59 @@ function atualizarCarrinho(){
 }
 
 function formatarCep(input){
-  let valor = input.value.replace(/\D/g,"").slice(0,8);
+  var valor = somenteNumeros(input.value).slice(0,8);
   if(valor.length > 5){ valor = valor.slice(0,5) + "-" + valor.slice(5); }
   input.value = valor;
-  if(valor.replace(/\D/g,"").length === 8){ buscarCep(); }
+  if(somenteNumeros(valor).length === 8){ buscarCep(); }
 }
 
-async function buscarCep(){
-  const campoCep = document.getElementById("cep");
-  const status = document.getElementById("cepStatus");
-  const cep = campoCep.value.replace(/\D/g,"");
+function buscarCep(){
+  var campoCep = document.getElementById("cep");
+  var status = document.getElementById("cepStatus");
+  var cep = somenteNumeros(campoCep.value);
   if(cep.length !== 8){ return; }
 
   status.textContent = "Buscando CEP...";
-  try{
-    const resposta = await fetch("https://viacep.com.br/ws/" + cep + "/json/");
-    const dados = await resposta.json();
-    if(dados.erro){
-      status.textContent = "CEP não encontrado. Preenche o endereço manual.";
-      return;
-    }
-    if(dados.logradouro){
-      document.getElementById("rua").value = dados.logradouro;
-    }
-    const bairroAchado = BAIRROS.find(function(bairro){
-      return semAcento(bairro) === semAcento(dados.bairro || "");
+  fetch("https://viacep.com.br/ws/" + cep + "/json/")
+    .then(function(resposta){ return resposta.json(); })
+    .then(function(dados){
+      if(dados.erro){
+        status.textContent = "CEP não encontrado. Preenche o endereço manual.";
+        return;
+      }
+      if(dados.logradouro){
+        document.getElementById("rua").value = dados.logradouro;
+      }
+      var bairroAchado = "";
+      BAIRROS.forEach(function(bairro){
+        if(semAcento(bairro) === semAcento(dados.bairro || "")){ bairroAchado = bairro; }
+      });
+      if(bairroAchado){
+        document.getElementById("bairro").value = bairroAchado;
+        status.textContent = "Endereço encontrado: " + (dados.bairro || "") + ", " + (dados.localidade || "") + "/" + (dados.uf || "") + ". Confere o número.";
+      }else{
+        status.textContent = "Esse CEP é de " + (dados.bairro || "outro bairro") + ". Entregamos só em Bom Jardim, Granja Lisboa e Granja Portugal.";
+      }
+      document.getElementById("numero").focus();
+    })
+    .catch(function(){
+      status.textContent = "Não consegui buscar o CEP agora. Preenche o endereço manual.";
     });
-    if(bairroAchado){
-      document.getElementById("bairro").value = bairroAchado;
-      status.textContent = "Endereço encontrado: " + (dados.bairro || "") + ", " + (dados.localidade || "") + "/" + (dados.uf || "") + ". Confere o número.";
-    }else{
-      status.textContent = "Esse CEP é de " + (dados.bairro || "outro bairro") + ". Entregamos só em Bom Jardim, Granja Lisboa e Granja Portugal.";
-    }
-    document.getElementById("numero").focus();
-  }catch(erro){
-    status.textContent = "Não consegui buscar o CEP agora. Preenche o endereço manual.";
-  }
 }
 
 function enviarPedido(){
-  const nome = document.getElementById("nome").value.trim();
-  const cep = document.getElementById("cep").value.trim();
-  const rua = document.getElementById("rua").value.trim();
-  const numero = document.getElementById("numero").value.trim();
-  const complemento = document.getElementById("complemento").value.trim();
-  const bairro = document.getElementById("bairro").value;
-  const pagamento = document.getElementById("pagamento").value;
-  const troco = document.getElementById("troco").value.trim();
-  const obs = document.getElementById("obs").value.trim();
+  var nome = document.getElementById("nome").value.trim();
+  var cep = document.getElementById("cep").value.trim();
+  var rua = document.getElementById("rua").value.trim();
+  var numero = document.getElementById("numero").value.trim();
+  var complemento = document.getElementById("complemento").value.trim();
+  var bairro = document.getElementById("bairro").value;
+  var pagamento = document.getElementById("pagamento").value;
+  var troco = document.getElementById("troco").value.trim();
+  var obs = document.getElementById("obs").value.trim();
 
   if(!carrinho.length){ alert("Adicione pelo menos um item."); return; }
-  if(cep && cep.replace(/\D/g,"").length !== 8){
+  if(cep && somenteNumeros(cep).length !== 8){
     alert("Confere o CEP ou apaga ele pra preencher manual.");
     return;
   }
@@ -432,8 +462,8 @@ function enviarPedido(){
     return;
   }
 
-  let subtotal = 0;
-  let msg = "*Pedido pelo site - Snoop Pizzaria*\n\n";
+  var subtotal = 0;
+  var msg = "*Pedido pelo site - Snoop Pizzaria*\n\n";
   carrinho.forEach(function(x){
     subtotal += x.preco * x.qtd;
     msg += "• "+x.qtd+"x "+x.nome;
@@ -453,7 +483,7 @@ function enviarPedido(){
   if(troco){ msg += "\n*Troco para:* "+troco; }
   if(obs){ msg += "\n*Observação:* "+obs; }
 
-  window.open("https://wa.me/"+【entity-WHATSAPP¦canonical_name=WhatsApp】+"?text="+encodeURIComponent(msg),"_blank");
+  window.open("https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(msg),"_blank");
 }
 
 function abrirModal(id){
@@ -465,10 +495,10 @@ function fecharModal(id){
 }
 
 function atualizarStatus(){
-  const agora = new Date();
-  const dia = agora.getDay();
-  const aberto = dia !== 1 && dia !== 2 && agora.getHours() >= 18;
-  const el = document.getElementById("status");
+  var agora = new Date();
+  var dia = agora.getDay();
+  var aberto = dia !== 1 && dia !== 2 && agora.getHours() >= 18;
+  var el = document.getElementById("statusHorario");
   el.textContent = aberto ? "🟢 Aberto agora • até 00h" : "🔴 Fechado agora • Qua a dom, 18h às 00h";
   el.style.color = aberto ? "#1f6b16" : "#b71c1c";
 }
