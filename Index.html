@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Snoop Pizzaria Delivery</title>
+<meta name="description" content="Cardápio da Snoop Pizzaria. Somente delivery, quarta a domingo das 18h às 00h.">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#fff7e8;color:#2b2118}
+  header{background:linear-gradient(135deg,#1f6b16,#3d9427);color:#fff;text-align:center;padding:30px 18px 24px;border-bottom:7px solid #b71c1c}
+  .logo{font-size:52px;line-height:1}
+  h1{margin:8px 0 4px;font-size:37px}
+  header p{margin:4px 0 16px;font-size:17px}
+  #status{display:inline-block;background:#fff;color:#1f6b16;font-weight:bold;padding:9px 16px;border-radius:999px;margin-bottom:16px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+  .chip{background:rgba(255,255,255,.17);border:1px solid rgba(255,255,255,.35);padding:8px 12px;border-radius:999px;font-size:14px}
+  nav{position:sticky;top:0;z-index:10;background:#fff7e8;padding:11px 10px;overflow-x:auto;white-space:nowrap;border-bottom:1px solid #eadfc8}
+  nav a{color:#1f6b16;text-decoration:none;font-weight:bold;background:#fff;border:1px solid #d9e8cf;padding:9px 14px;border-radius:999px;margin-right:7px;display:inline-block}
+  main{max-width:980px;margin:auto;padding:18px 14px 110px}
+  h2{color:#1f6b16;font-size:28px;margin:32px 0 15px;border-left:7px solid #b71c1c;padding-left:11px}
+  .grid{display:grid;gap:12px}
+  @media(min-width:720px){.grid{grid-template-columns:1fr 1fr}}
+  .item{background:#fff;border-radius:19px;padding:17px;display:flex;justify-content:space-between;gap:14px;box-shadow:0 4px 16px rgba(80,50,0,.08)}
+  .item h3{margin:0 0 7px;color:#a51d1d;font-size:19px}
+  .item p{margin:0;color:#66594d;line-height:1.45;font-size:14px}
+  .lado{display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;gap:12px;min-width:94px}
+  .preco{background:#2e7d1e;color:#fff;font-weight:bold;padding:7px 10px;border-radius:8px;white-space:nowrap}
+  button{border:0;cursor:pointer;font-weight:bold}
+  .add{background:#c62828;color:#fff;padding:11px 14px;border-radius:999px;font-size:15px}
+  .como{background:#1f6b16;color:#fff;border-radius:22px;padding:22px;margin-top:38px}
+  .como h2{color:#fff;border-color:#fff;margin-top:0}
+  .como p{line-height:1.6;margin:8px 0}
+  footer{text-align:center;padding:28px 18px 115px;color:#66594d;line-height:1.7}
+  footer a{color:#1f6b16;font-weight:bold;text-decoration:none}
+  #carrinhoBtn{position:fixed;left:50%;transform:translateX(-50%);bottom:17px;width:min(93%,540px);background:#1f6b16;color:#fff;padding:17px 20px;border-radius:999px;font-size:17px;display:none;justify-content:space-between;box-shadow:0 10px 28px rgba(0,0,0,.28);z-index:20}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.58);display:none;align-items:flex-end;justify-content:center;z-index:30}
+  .modal.aberto{display:flex}
+  .sheet{background:#fff;width:min(100%,580px);max-height:93vh;overflow-y:auto;border-radius:24px 24px 0 0;padding:22px}
+  .sheet h3{margin:0 0 8px;color:#1f6b16;font-size:25px}
+  .opcao{display:flex;justify-content:space-between;align-items:center;border:1px solid #e3d8c5;border-radius:14px;padding:14px;margin:10px 0}
+  .acoes{display:flex;gap:10px;margin-top:18px}
+  .acoes button{flex:1;padding:15px;border-radius:999px;font-size:16px}
+  .cancelar{background:#eee;color:#333}
+  .confirmar{background:#c62828;color:#fff}
+  .linha{display:flex;justify-content:space-between;gap:12px;align-items:center;border-bottom:1px solid #eee;padding:13px 0}
+  .linha small{color:#777;display:block;margin-top:3px}
+  .qtd{display:flex;align-items:center;gap:9px}
+  .qtd button{width:34px;height:34px;border-radius:50%;background:#eef6e9;color:#1f6b16;font-size:19px}
+  .totais{background:#fff7e8;border-radius:16px;padding:16px;margin:17px 0;line-height:1.9}
+  label.campo{font-weight:bold;display:block;margin-top:13px}
+  input[type=text],select,textarea{width:100%;padding:13px;border:1px solid #d8cdbb;border-radius:13px;font-size:16px;margin-top:6px;background:#fff}
+  #enviar{width:100%;background:#25a244;color:#fff;padding:17px;border-radius:999px;font-size:17px;margin-top:19px}
+  #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:92px;background:#222;color:#fff;padding:12px 18px;border-radius:999px;display:none;z-index:40;font-weight:bold}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🍕</div>
+  <h1>SNOOP PIZZARIA</h1>
+  <p>Pizzas, calzones e delivery</p>
+  <div id="status">Carregando horário...</div>
+  <div class="chips">
+    <span class="chip">🛵 Somente delivery</span>
+    <span class="chip">🕕 Qua a dom, 18h às 00h</span>
+    <span class="chip">📍 Bom Jardim, Granja Lisboa e Granja Portugal</span>
+    <span class="chip">Taxa de entrega: R$ 3,00</span>
+    <span class="chip">💳 Aceitamos cartão</span>
+  </div>
+</header>
+
+<nav>
+  <a href="#pizzas">🍕 Pizzas</a>
+  <a href="#pizzas-doces">🍫 Pizzas doces</a>
+  <a href="#calzones">🥟 Calzones</a>
+  <a href="#bordas">🧀 Bordas</a>
+  <a href="#refrigerantes">🥤 Refrigerantes</a>
+</nav>
+
+<main>
+  <div id="menu"></div>
+
+  <section class="como">
+    <h2>Como pedir</h2>
+    <p><strong>1.</strong> Escolha sua pizza, calzone ou refrigerante.</p>
+    <p><strong>2.</strong> Na pizza, escolha a borda se quiser.</p>
+    <p><strong>3.</strong> Toque no carrinho, preencha seus dados e envie.</p>
+    <p>Seu pedido chega prontinho no nosso WhatsApp.</p>
+  </section>
+</main>
+
+<footer>
+  <strong>Snoop Pizzaria Delivery</strong><br>
+  Rua Tenente Francisco Paiva, 850<br>
+  Quarta a domingo, das 18h às 00h<br>
+  Fechado segunda e terça<br>
+  <a href="https://instagram.com/snoopizzaria" target="_blank">@snoopizzaria</a>
+</footer>
+
+<button id="carrinhoBtn" onclick="abrirModal('carrinhoModal')">
+  <span id="carrinhoQtd">🛒 0 itens</span>
+  <span id="carrinhoTotal">R$ 0,00</span>
+</button>
+
+<div class="modal" id="bordaModal" onclick="if(event.target===this)fecharModal('bordaModal')">
+  <div class="sheet">
+    <h3>Escolha a borda</h3>
+    <p id="bordaTitulo"></p>
+    <div id="bordas"></div>
+    <div class="acoes">
+      <button class="cancelar" onclick="fecharModal('bordaModal')">Cancelar</button>
+      <button class="confirmar" onclick="confirmarPizza()">Adicionar pizza</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="carrinhoModal" onclick="if(event.target===this)fecharModal('carrinhoModal')">
+  <div class="sheet">
+    <h3>Seu pedido</h3>
+    <div id="itensCarrinho"></div>
+    <div class="totais" id="totais"></div>
+
+    <label class="campo">Seu nome *
+      <input type="text" id="nome" placeholder="Digite seu nome">
+    </label>
+
+    <label class="campo">Endereço completo *
+      <input type="text" id="endereco" placeholder="Rua, número e referência">
+    </label>
+
+    <label class="campo">Bairro *
+      <select id="bairro">
+        <option value="">Selecione seu bairro</option>
+        <option>Bom Jardim</option>
+        <option>Granja Lisboa</option>
+        <option>Granja Portugal</option>
+      </select>
+    </label>
+
+    <label class="campo">Forma de pagamento *
+      <select id="pagamento">
+        <option value="">Selecione</option>
+        <option>Pix</option>
+        <option>Cartão</option>
+        <option>Dinheiro</option>
+      </select>
+    </label>
+
+    <label class="campo">Troco para quanto?
+      <input type="text" id="troco" placeholder="Preencha só se for dinheiro">
+    </label>
+
+    <label class="campo">Observação
+      <textarea id="obs" rows="3" placeholder="Ex: tirar a cebola, sabor do refrigerante..."></textarea>
+    </label>
+
+    <button id="enviar" onclick="enviarPedido()">Enviar pedido no WhatsApp</button>
+    <div class="acoes">
+      <button class="cancelar" onclick="fecharModal('carrinhoModal')">Continuar comprando</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast">Adicionado ao pedido ✅</div>
+
+<script>
+const WHATSAPP = "5585997893773";
+const TAXA = 3;
+
+const BORDAS = [
+  ["Sem borda", 0],
+  ["Borda de requeijão", 3.99],
+  ["【entity-Catupiry¦canonical_name=Catupiry】 original", 12],
+  ["Cheddar Vigor", 10],
+  ["Creme cheese", 12]
+];
+
+const MENU = [
+  {id:"pizzas", titulo:"Pizzas", icone:"🍕", itens:[
+    ["Mussarela",29.90,"Molho de tomate, mussarela e orégano.","pizza"],
+    ["Calabresa",30.90,"Molho de tomate, mussarela, calabresa, cebola e orégano.","pizza"],
+    ["Calamista",33.90,"Molho de tomate, mussarela, calabresa, presunto, azeitona e orégano.","pizza"],
+    ["Calafrango",34.90,"Molho de tomate, mussarela, frango, azeitonas e orégano.","pizza"],
+    ["Mista",32.90,"Molho de tomate, mussarela, presunto e orégano.","pizza"],
+    ["Marguerita",31.90,"Molho de tomate, mussarela, tomate, manjericão e orégano.","pizza"],
+    ["Portuguesa",33.90,"Molho de tomate, mussarela, presunto, milho, pimentão, ervilha, ovo e orégano.","pizza"],
+    ["Frango",33.90,"Molho de tomate, mussarela, frango desfiado, milho e orégano.","pizza"],
+    ["Pepperoni",37.90,"Molho de tomate, mussarela, pepperoni e orégano.","pizza"],
+    ["Carne do sol com 【entity-Catupiry¦canonical_name=Catupiry】",35.90,"Molho de tomate, mussarela, carne de sol desfiada, cebola roxa, 【entity-Catupiry¦canonical_name=Catupiry】 e orégano.","pizza"],
+    ["Camarão",47.90,"Molho de tomate, mussarela, camarão temperado, azeitonas e orégano.","pizza"],
+    ["Três queijos",37.90,"Molho de tomate, mussarela, parmesão, requeijão e orégano.","pizza"],
+    ["Snoop Especial",43.90,"Molho de tomate, mussarela, calabresa, frango, bacon, cebola, milho, 【entity-Catupiry¦canonical_name=Catupiry】 e orégano.","pizza"],
+    ["Bacon com 【entity-Catupiry¦canonical_name=Catupiry】",34.90,"Molho de tomate, mussarela, bacon, 【entity-Catupiry¦canonical_name=Catupiry】, cebola, milho e orégano.","pizza"],
+    ["Frango com 【entity-Catupiry¦canonical_name=Catupiry】",35.90,"Molho de tomate, mussarela, frango desfiado, requeijão e orégano.","pizza"],
+    ["Sertão e Mel",43.90,"Molho de tomate, mussarela, carne de sol desfiada, queijo coalho em cubos e finalizada com um fio de mel.","pizza"]
+  ]},
+  {id:"pizzas-doces", titulo:"Pizzas Doces", icone:"🍫", itens:[
+    ["Banana com canela",31.90,"Mussarela, banana fatiada, açúcar, canela e leite condensado.","pizza"],
+    ["Romeu e Julieta",33.90,"Mussarela, goiabada cremosa e creme de leite condensado.","pizza"],
+    ["Chocolate",35.90,"Chocolate ao leite, finalizado com M&amp;M e leite condensado.","pizza"]
+  ]},
+  {id:"calzones", titulo:"Calzones", icone:"🥟", itens:[
+    ["Calzone de calabresa",19.90,"Molho de tomate, mussarela, calabresa, cebola e orégano."],
+    ["Calzone misto",19.90,"Molho de tomate, mussarela, presunto e orégano."],
+    ["Calzone de frango com requeijão",22.90,"Molho de tomate, mussarela, frango desfiado, requeijão e orégano."],
+    ["Calzone de carne do sol",25.90,"Molho de tomate, mussarela, carne de sol desfiada, cebola roxa e 【entity-Catupiry¦canonical_name=Catupiry】."],
+    ["Calzone três queijos",22.90,"Mussarela, parmesão, requeijão e orégano."],
+    ["Calzone Snoop Especial",26.90,"Molho de tomate, mussarela, calabresa, frango, bacon, cebola, milho e 【entity-Catupiry¦canonical_name=Catupiry】."],
+    ["Calzone doce de chocolate",19.90,"Massa recheada com chocolate ao leite."]
+  ]},
+  {id:"bordas", titulo:"Bordas", icone:"🧀", itens:[
+    ["Borda de requeijão",3.99,"Escolha ao adicionar sua pizza.","info"],
+    ["【entity-Catupiry¦canonical_name=Catupiry】 original",12,"Escolha ao adicionar sua pizza.","info"],
+    ["Cheddar Vigor",10,"Escolha ao adicionar sua pizza.","info"],
+    ["Creme cheese",12,"Escolha ao adicionar sua pizza.","info"]
+  ]},
+  {id:"refrigerantes", titulo:"Refrigerantes", icone:"🥤", itens:[
+    ["Guaraná ou Pepsi 1L",8,"Informe o sabor na observação do pedido."],
+    ["Coca-Cola 1L",11,""],
+    ["Refrigerante 2L",15,"Informe o sabor na observação do pedido."],
+    ["Refrigerante lata",6,"Informe o sabor na observação do pedido."]
+  ]}
+];
+
+let carrinho = [];
+let pizzaAtual = null;
+
+function dinheiro(valor){
+  return valor.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+}
+
+function montarMenu(){
+  let html = "";
+  MENU.forEach(function(secao,s){
+    html += '<section id="'+secao.id+'"><h2>'+secao.icone+' '+secao.titulo+'</h2><div class="grid">';
+    secao.itens.forEach(function(item,i){
+      html += '<article class="item">';
+      html += '<div><h3>'+item[0]+'</h3><p>'+item[2]+'</p></div>';
+      html += '<div class="lado"><span class="preco">'+dinheiro(item[1])+'</span>';
+      if(item[3] !== "info"){
+        html += '<button class="add" onclick="adicionar('+s+','+i+')">+ Adicionar</button>';
+      }
+      html += '</div></article>';
+    });
+    html += '</div></section>';
+  });
+  document.getElementById("menu").innerHTML = html;
+
+  let bordasHtml = "";
+  BORDAS.forEach(function(borda,i){
+    bordasHtml += '<label class="opcao"><span>';
+    bordasHtml += '<input type="radio" name="borda" value="'+i+'"'+(i===0?' checked':'')+'> '+borda[0];
+    bordasHtml += '</span><strong>'+(borda[1] ? dinheiro(borda[1]) : "Grátis")+'</strong></label>';
+  });
+  document.getElementById("bordas").innerHTML = bordasHtml;
+}
+
+function adicionar(s,i){
+  const item = MENU[s].itens[i];
+  if(item[3] === "pizza"){
+    pizzaAtual = item;
+    document.getElementById("bordaTitulo").textContent = item[0]+" • "+dinheiro(item[1]);
+    document.querySelector('input[name="borda"][value="0"]').checked = true;
+    abrirModal("bordaModal");
+  }else{
+    colocarNoCarrinho(item[0],item[1],"");
+  }
+}
+
+function confirmarPizza(){
+  const escolha = document.querySelector('input[name="borda"]:checked');
+  const borda = BORDAS[Number(escolha.value)];
+  colocarNoCarrinho(pizzaAtual[0], pizzaAtual[1] + borda[1], borda[0]);
+  fecharModal("bordaModal");
+}
+
+function colocarNoCarrinho(nome,preco,extra){
+  const achou = carrinho.find(function(x){ return x.nome===nome && x.extra===extra; });
+  if(achou){ achou.qtd++; }
+  else{ carrinho.push({nome:nome,preco:preco,extra:extra,qtd:1}); }
+  atualizarCarrinho();
+  const toast = document.getElementById("toast");
+  toast.style.display = "block";
+  setTimeout(function(){ toast.style.display = "none"; },1400);
+}
+
+function mudarQtd(i,delta){
+  carrinho[i].qtd += delta;
+  if(carrinho[i].qtd <= 0){ carrinho.splice(i,1); }
+  atualizarCarrinho();
+}
+
+function atualizarCarrinho(){
+  let qtd = 0;
+  let subtotal = 0;
+  carrinho.forEach(function(x){
+    qtd += x.qtd;
+    subtotal += x.preco * x.qtd;
+  });
+  const taxa = carrinho.length ? TAXA : 0;
+
+  document.getElementById("carrinhoBtn").style.display = carrinho.length ? "flex" : "none";
+  document.getElementById("carrinhoQtd").textContent = "🛒 "+qtd+(qtd===1 ? " item" : " itens");
+  document.getElementById("carrinhoTotal").textContent = dinheiro(subtotal + taxa);
+
+  if(!carrinho.length){
+    document.getElementById("itensCarrinho").innerHTML = "<p>Seu carrinho está vazio.</p>";
+  }else{
+    let html = "";
+    carrinho.forEach(function(x,i){
+      html += '<div class="linha"><div><strong>'+x.nome+'</strong>';
+      if(x.extra && x.extra !== "Sem borda"){ html += '<small>'+x.extra+'</small>'; }
+      html += '<small>'+dinheiro(x.preco * x.qtd)+'</small></div>';
+      html += '<div class="qtd"><button onclick="mudarQtd('+i+',-1)">−</button>';
+      html += '<strong>'+x.qtd+'</strong>';
+      html += '<button onclick="mudarQtd('+i+',1)">+</button></div></div>';
+    });
+    document.getElementById("itensCarrinho").innerHTML = html;
+  }
+
+  document.getElementById("totais").innerHTML =
+    "Subtotal: <strong>"+dinheiro(subtotal)+"</strong><br>"+
+    "Taxa de entrega: <strong>"+dinheiro(taxa)+"</strong><br>"+
+    "Total: <strong>"+dinheiro(subtotal + taxa)+"</strong>";
+}
+
+function enviarPedido(){
+  const nome = document.getElementById("nome").value.trim();
+  const endereco = document.getElementById("endereco").value.trim();
+  const bairro = document.getElementById("bairro").value;
+  const pagamento = document.getElementById("pagamento").value;
+  const troco = document.getElementById("troco").value.trim();
+  const obs = document.getElementById("obs").value.trim();
+
+  if(!carrinho.length){ alert("Adicione pelo menos um item."); return; }
+  if(!nome || !endereco || !bairro || !pagamento){
+    alert("Preencha nome, endereço, bairro e pagamento.");
+    return;
+  }
+
+  let subtotal = 0;
+  let msg = "*Pedido pelo site - Snoop Pizzaria*\n\n";
+  carrinho.forEach(function(x){
+    subtotal += x.preco * x.qtd;
+    msg += "• "+x.qtd+"x "+x.nome;
+    if(x.extra && x.extra !== "Sem borda"){ msg += " ("+x.extra+")"; }
+    msg += " - "+dinheiro(x.preco * x.qtd)+"\n";
+  });
+
+  msg += "\nSubtotal: "+dinheiro(subtotal);
+  msg += "\nTaxa de entrega: "+dinheiro(TAXA);
+  msg += "\n*Total: "+dinheiro(subtotal + TAXA)+"*";
+  msg += "\n\n*Nome:* "+nome;
+  msg += "\n*Endereço:* "+endereco;
+  msg += "\n*Bairro:* "+bairro;
+  msg += "\n*Pagamento:* "+pagamento;
+  if(troco){ msg += "\n*Troco para:* "+troco; }
+  if(obs){ msg += "\n*Observação:* "+obs; }
+
+  window.open("https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(msg),"_blank");
+}
+
+function abrirModal(id){
+  document.getElementById(id).classList.add("aberto");
+}
+
+function fecharModal(id){
+  document.getElementById(id).classList.remove("aberto");
+}
+
+function atualizarStatus(){
+  const agora = new Date();
+  const dia = agora.getDay();
+  const aberto = dia !== 1 && dia !== 2 && agora.getHours() >= 18;
+  const el = document.getElementById("status");
+  el.textContent = aberto ? "🟢 Aberto agora • até 00h" : "🔴 Fechado agora • Qua a dom, 18h às 00h";
+  el.style.color = aberto ? "#1f6b16" : "#b71c1c";
+}
+
+montarMenu();
+atualizarCarrinho();
+atualizarStatus();
+</script>
+</body>
+</html>
