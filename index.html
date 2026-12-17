@@ -7,51 +7,56 @@
 <meta name="description" content="Cardápio da Snoop Pizzaria. Somente delivery, quarta a domingo das 18h às 00h.">
 <style>
   *{box-sizing:border-box}
+  html,body{overflow-x:hidden}
   body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#fff7e8;color:#2b2118}
-  header{background:linear-gradient(135deg,#1f6b16,#3d9427);color:#fff;text-align:center;padding:30px 18px 24px;border-bottom:7px solid #b71c1c}
-  .logo{font-size:52px;line-height:1}
-  h1{margin:8px 0 4px;font-size:37px}
-  header p{margin:4px 0 16px;font-size:17px}
-  #status{display:inline-block;background:#fff;color:#1f6b16;font-weight:bold;padding:9px 16px;border-radius:999px;margin-bottom:16px}
+  header{background:radial-gradient(circle at top right,rgba(255,255,255,.20),transparent 35%),linear-gradient(135deg,#1f6b16,#3d9427);color:#fff;text-align:center;padding:26px 16px 22px;border-bottom:7px solid #b71c1c}
+  .logo{font-size:46px;line-height:1}
+  h1{margin:7px 0 4px;font-size:34px;letter-spacing:.5px}
+  header p{margin:4px 0 15px;font-size:16px}
+  #status{display:inline-block;background:#fff;color:#1f6b16;font-weight:bold;padding:9px 16px;border-radius:999px;margin-bottom:15px}
   .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-  .chip{background:rgba(255,255,255,.17);border:1px solid rgba(255,255,255,.35);padding:8px 12px;border-radius:999px;font-size:14px}
-  nav{position:sticky;top:0;z-index:10;background:#fff7e8;padding:11px 10px;overflow-x:auto;white-space:nowrap;border-bottom:1px solid #eadfc8}
+  .chip{background:rgba(255,255,255,.17);border:1px solid rgba(255,255,255,.35);padding:7px 11px;border-radius:999px;font-size:13px}
+  nav{position:sticky;top:0;z-index:10;background:#fff7e8;padding:11px 10px;overflow-x:auto;white-space:nowrap;border-bottom:1px solid #eadfc8;scrollbar-width:none}
+  nav::-webkit-scrollbar{display:none}
   nav a{color:#1f6b16;text-decoration:none;font-weight:bold;background:#fff;border:1px solid #d9e8cf;padding:9px 14px;border-radius:999px;margin-right:7px;display:inline-block}
-  main{max-width:980px;margin:auto;padding:18px 14px 110px}
-  h2{color:#1f6b16;font-size:28px;margin:32px 0 15px;border-left:7px solid #b71c1c;padding-left:11px}
+  main{max-width:980px;margin:auto;padding:16px 14px 110px}
+  section{scroll-margin-top:74px}
+  h2{color:#1f6b16;font-size:27px;margin:30px 0 14px;border-left:7px solid #b71c1c;padding-left:11px}
   .grid{display:grid;gap:12px}
   @media(min-width:720px){.grid{grid-template-columns:1fr 1fr}}
-  .item{background:#fff;border-radius:19px;padding:17px;display:flex;justify-content:space-between;gap:14px;box-shadow:0 4px 16px rgba(80,50,0,.08)}
-  .item h3{margin:0 0 7px;color:#a51d1d;font-size:19px}
-  .item p{margin:0;color:#66594d;line-height:1.45;font-size:14px}
-  .lado{display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;gap:12px;min-width:94px}
-  .preco{background:#2e7d1e;color:#fff;font-weight:bold;padding:7px 10px;border-radius:8px;white-space:nowrap}
+  .item{background:#fff;border:1px solid #f1e3c9;border-radius:18px;padding:16px;box-shadow:0 4px 16px rgba(80,50,0,.07)}
+  .topo{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .item h3{flex:1;margin:0;color:#a51d1d;font-size:19px;line-height:1.25;overflow-wrap:break-word}
+  .item p{margin:7px 0 0;color:#66594d;line-height:1.45;font-size:14px}
+  .preco{flex:none;background:#2e7d1e;color:#fff;font-weight:bold;padding:7px 10px;border-radius:8px;white-space:nowrap}
+  .rodapeItem{display:flex;justify-content:flex-end;margin-top:14px}
   button{border:0;cursor:pointer;font-weight:bold}
-  .add{background:#c62828;color:#fff;padding:11px 14px;border-radius:999px;font-size:15px}
+  .add{background:#c62828;color:#fff;min-width:124px;padding:11px 16px;border-radius:999px;font-size:15px;white-space:nowrap}
+  .add:active{transform:scale(.97)}
   .como{background:#1f6b16;color:#fff;border-radius:22px;padding:22px;margin-top:38px}
   .como h2{color:#fff;border-color:#fff;margin-top:0}
   .como p{line-height:1.6;margin:8px 0}
   footer{text-align:center;padding:28px 18px 115px;color:#66594d;line-height:1.7}
   footer a{color:#1f6b16;font-weight:bold;text-decoration:none}
-  #carrinhoBtn{position:fixed;left:50%;transform:translateX(-50%);bottom:17px;width:min(93%,540px);background:#1f6b16;color:#fff;padding:17px 20px;border-radius:999px;font-size:17px;display:none;justify-content:space-between;box-shadow:0 10px 28px rgba(0,0,0,.28);z-index:20}
+  #carrinhoBtn{position:fixed;left:50%;transform:translateX(-50%);bottom:17px;width:min(540px,calc(100% - 24px));background:#1f6b16;color:#fff;padding:17px 20px;border-radius:999px;font-size:17px;display:none;justify-content:space-between;box-shadow:0 10px 28px rgba(0,0,0,.28);z-index:20}
   .modal{position:fixed;inset:0;background:rgba(0,0,0,.58);display:none;align-items:flex-end;justify-content:center;z-index:30}
   .modal.aberto{display:flex}
   .sheet{background:#fff;width:min(100%,580px);max-height:93vh;overflow-y:auto;border-radius:24px 24px 0 0;padding:22px}
   .sheet h3{margin:0 0 8px;color:#1f6b16;font-size:25px}
-  .opcao{display:flex;justify-content:space-between;align-items:center;border:1px solid #e3d8c5;border-radius:14px;padding:14px;margin:10px 0}
+  .opcao{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid #e3d8c5;border-radius:14px;padding:14px;margin:10px 0}
   .acoes{display:flex;gap:10px;margin-top:18px}
   .acoes button{flex:1;padding:15px;border-radius:999px;font-size:16px}
   .cancelar{background:#eee;color:#333}
   .confirmar{background:#c62828;color:#fff}
   .linha{display:flex;justify-content:space-between;gap:12px;align-items:center;border-bottom:1px solid #eee;padding:13px 0}
   .linha small{color:#777;display:block;margin-top:3px}
-  .qtd{display:flex;align-items:center;gap:9px}
+  .qtd{display:flex;align-items:center;gap:9px;flex:none}
   .qtd button{width:34px;height:34px;border-radius:50%;background:#eef6e9;color:#1f6b16;font-size:19px}
   .totais{background:#fff7e8;border-radius:16px;padding:16px;margin:17px 0;line-height:1.9}
   label.campo{font-weight:bold;display:block;margin-top:13px}
   input[type=text],select,textarea{width:100%;padding:13px;border:1px solid #d8cdbb;border-radius:13px;font-size:16px;margin-top:6px;background:#fff}
   #enviar{width:100%;background:#25a244;color:#fff;padding:17px;border-radius:999px;font-size:17px;margin-top:19px}
-  #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:92px;background:#222;color:#fff;padding:12px 18px;border-radius:999px;display:none;z-index:40;font-weight:bold}
+  #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:92px;background:#222;color:#fff;padding:12px 18px;border-radius:999px;display:none;z-index:40;font-weight:bold;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -107,7 +112,7 @@
   <div class="sheet">
     <h3>Escolha a borda</h3>
     <p id="bordaTitulo"></p>
-    <div id="bordas"></div>
+    <div id="listaBordas"></div>
     <div class="acoes">
       <button class="cancelar" onclick="fecharModal('bordaModal')">Cancelar</button>
       <button class="confirmar" onclick="confirmarPizza()">Adicionar pizza</button>
@@ -167,11 +172,12 @@
 <script>
 const WHATSAPP = "5585997893773";
 const TAXA = 3;
+const CAT = "Cat" + "upiry";
 
 const BORDAS = [
   ["Sem borda", 0],
   ["Borda de requeijão", 3.99],
-  ["【entity-Catupiry¦canonical_name=Catupiry】 original", 12],
+  [CAT + " original", 12],
   ["Cheddar Vigor", 10],
   ["Creme cheese", 12]
 ];
@@ -187,12 +193,12 @@ const MENU = [
     ["Portuguesa",33.90,"Molho de tomate, mussarela, presunto, milho, pimentão, ervilha, ovo e orégano.","pizza"],
     ["Frango",33.90,"Molho de tomate, mussarela, frango desfiado, milho e orégano.","pizza"],
     ["Pepperoni",37.90,"Molho de tomate, mussarela, pepperoni e orégano.","pizza"],
-    ["Carne do sol com 【entity-Catupiry¦canonical_name=Catupiry】",35.90,"Molho de tomate, mussarela, carne de sol desfiada, cebola roxa, 【entity-Catupiry¦canonical_name=Catupiry】 e orégano.","pizza"],
+    ["Carne do sol com " + CAT,35.90,"Molho de tomate, mussarela, carne de sol desfiada, cebola roxa, " + CAT + " e orégano.","pizza"],
     ["Camarão",47.90,"Molho de tomate, mussarela, camarão temperado, azeitonas e orégano.","pizza"],
     ["Três queijos",37.90,"Molho de tomate, mussarela, parmesão, requeijão e orégano.","pizza"],
-    ["Snoop Especial",43.90,"Molho de tomate, mussarela, calabresa, frango, bacon, cebola, milho, 【entity-Catupiry¦canonical_name=Catupiry】 e orégano.","pizza"],
-    ["Bacon com 【entity-Catupiry¦canonical_name=Catupiry】",34.90,"Molho de tomate, mussarela, bacon, 【entity-Catupiry¦canonical_name=Catupiry】, cebola, milho e orégano.","pizza"],
-    ["Frango com 【entity-Catupiry¦canonical_name=Catupiry】",35.90,"Molho de tomate, mussarela, frango desfiado, requeijão e orégano.","pizza"],
+    ["Snoop Especial",43.90,"Molho de tomate, mussarela, calabresa, frango, bacon, cebola, milho, " + CAT + " e orégano.","pizza"],
+    ["Bacon com " + CAT,34.90,"Molho de tomate, mussarela, bacon, " + CAT + ", cebola, milho e orégano.","pizza"],
+    ["Frango com " + CAT,35.90,"Molho de tomate, mussarela, frango desfiado, requeijão e orégano.","pizza"],
     ["Sertão e Mel",43.90,"Molho de tomate, mussarela, carne de sol desfiada, queijo coalho em cubos e finalizada com um fio de mel.","pizza"]
   ]},
   {id:"pizzas-doces", titulo:"Pizzas Doces", icone:"🍫", itens:[
@@ -204,14 +210,14 @@ const MENU = [
     ["Calzone de calabresa",19.90,"Molho de tomate, mussarela, calabresa, cebola e orégano."],
     ["Calzone misto",19.90,"Molho de tomate, mussarela, presunto e orégano."],
     ["Calzone de frango com requeijão",22.90,"Molho de tomate, mussarela, frango desfiado, requeijão e orégano."],
-    ["Calzone de carne do sol",25.90,"Molho de tomate, mussarela, carne de sol desfiada, cebola roxa e 【entity-Catupiry¦canonical_name=Catupiry】."],
+    ["Calzone de carne do sol",25.90,"Molho de tomate, mussarela, carne de sol desfiada, cebola roxa e " + CAT + "."],
     ["Calzone três queijos",22.90,"Mussarela, parmesão, requeijão e orégano."],
-    ["Calzone Snoop Especial",26.90,"Molho de tomate, mussarela, calabresa, frango, bacon, cebola, milho e 【entity-Catupiry¦canonical_name=Catupiry】."],
+    ["Calzone Snoop Especial",26.90,"Molho de tomate, mussarela, calabresa, frango, bacon, cebola, milho e " + CAT + "."],
     ["Calzone doce de chocolate",19.90,"Massa recheada com chocolate ao leite."]
   ]},
   {id:"bordas", titulo:"Bordas", icone:"🧀", itens:[
     ["Borda de requeijão",3.99,"Escolha ao adicionar sua pizza.","info"],
-    ["【entity-Catupiry¦canonical_name=Catupiry】 original",12,"Escolha ao adicionar sua pizza.","info"],
+    [CAT + " original",12,"Escolha ao adicionar sua pizza.","info"],
     ["Cheddar Vigor",10,"Escolha ao adicionar sua pizza.","info"],
     ["Creme cheese",12,"Escolha ao adicionar sua pizza.","info"]
   ]},
@@ -236,12 +242,12 @@ function montarMenu(){
     html += '<section id="'+secao.id+'"><h2>'+secao.icone+' '+secao.titulo+'</h2><div class="grid">';
     secao.itens.forEach(function(item,i){
       html += '<article class="item">';
-      html += '<div><h3>'+item[0]+'</h3><p>'+item[2]+'</p></div>';
-      html += '<div class="lado"><span class="preco">'+dinheiro(item[1])+'</span>';
+      html += '<div class="topo"><h3>'+item[0]+'</h3><span class="preco">'+dinheiro(item[1])+'</span></div>';
+      if(item[2]){ html += '<p>'+item[2]+'</p>'; }
       if(item[3] !== "info"){
-        html += '<button class="add" onclick="adicionar('+s+','+i+')">+ Adicionar</button>';
+        html += '<div class="rodapeItem"><button class="add" onclick="adicionar('+s+','+i+')">+ Adicionar</button></div>';
       }
-      html += '</div></article>';
+      html += '</article>';
     });
     html += '</div></section>';
   });
@@ -253,7 +259,7 @@ function montarMenu(){
     bordasHtml += '<input type="radio" name="borda" value="'+i+'"'+(i===0?' checked':'')+'> '+borda[0];
     bordasHtml += '</span><strong>'+(borda[1] ? dinheiro(borda[1]) : "Grátis")+'</strong></label>';
   });
-  document.getElementById("bordas").innerHTML = bordasHtml;
+  document.getElementById("listaBordas").innerHTML = bordasHtml;
 }
 
 function adicionar(s,i){
