@@ -9,17 +9,20 @@
   *{box-sizing:border-box}
   html,body{overflow-x:hidden}
   body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#fff7e8;color:#2b2118}
-  header{background:radial-gradient(circle at top right,rgba(255,255,255,.20),transparent 35%),linear-gradient(135deg,#1f6b16,#3d9427);color:#fff;text-align:center;padding:26px 16px 22px;border-bottom:7px solid #b71c1c}
-  .logo{font-size:46px;line-height:1}
+  header{background:radial-gradient(circle at top right,rgba(255,255,255,.20),transparent 35%),linear-gradient(135deg,#1f6b16,#3d9427);color:#fff;text-align:center;padding:26px 16px 22px;border-bottom:7px solid #b71c1c;overflow:hidden}
+  .capa{width:calc(100% + 32px);height:215px;object-fit:cover;display:block;margin:-26px -16px 18px}
+  .logo{font-size:42px;line-height:1}
   h1{margin:7px 0 4px;font-size:34px;letter-spacing:.5px}
   header p{margin:4px 0 15px;font-size:16px}
   #status{display:inline-block;background:#fff;color:#1f6b16;font-weight:bold;padding:9px 16px;border-radius:999px;margin-bottom:15px}
   .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
   .chip{background:rgba(255,255,255,.17);border:1px solid rgba(255,255,255,.35);padding:7px 11px;border-radius:999px;font-size:13px}
+  a.chip{color:#fff;text-decoration:none;font-weight:bold}
   nav{position:sticky;top:0;z-index:10;background:#fff7e8;padding:11px 10px;overflow-x:auto;white-space:nowrap;border-bottom:1px solid #eadfc8;scrollbar-width:none}
   nav::-webkit-scrollbar{display:none}
   nav a{color:#1f6b16;text-decoration:none;font-weight:bold;background:#fff;border:1px solid #d9e8cf;padding:9px 14px;border-radius:999px;margin-right:7px;display:inline-block}
   main{max-width:980px;margin:auto;padding:16px 14px 110px}
+  #busca{width:100%;padding:15px 17px;border:2px solid #d9e8cf;border-radius:999px;font-size:16px;background:#fff;outline:none;margin-top:4px}
   section{scroll-margin-top:74px}
   h2{color:#1f6b16;font-size:27px;margin:30px 0 14px;border-left:7px solid #b71c1c;padding-left:11px}
   .grid{display:grid;gap:12px}
@@ -55,6 +58,8 @@
   .totais{background:#fff7e8;border-radius:16px;padding:16px;margin:17px 0;line-height:1.9}
   label.campo{font-weight:bold;display:block;margin-top:13px}
   input[type=text],select,textarea{width:100%;padding:13px;border:1px solid #d8cdbb;border-radius:13px;font-size:16px;margin-top:6px;background:#fff}
+  .dois{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}
+  #cepStatus{display:block;color:#1f6b16;font-size:13px;margin-top:6px;line-height:1.4}
   #enviar{width:100%;background:#25a244;color:#fff;padding:17px;border-radius:999px;font-size:17px;margin-top:19px}
   #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:92px;background:#222;color:#fff;padding:12px 18px;border-radius:999px;display:none;z-index:40;font-weight:bold;white-space:nowrap}
 </style>
@@ -62,6 +67,7 @@
 <body>
 
 <header>
+  <img class="capa" src="capa.jpg" alt="Pizza da Snoop Pizzaria" onerror="this.style.display='none'">
   <div class="logo">🍕</div>
   <h1>SNOOP PIZZARIA</h1>
   <p>Pizzas, calzones e delivery</p>
@@ -72,6 +78,7 @@
     <span class="chip">📍 Bom Jardim, Granja Lisboa e Granja Portugal</span>
     <span class="chip">Taxa de entrega: R$ 3,00</span>
     <span class="chip">💳 Aceitamos cartão</span>
+    <a class="chip" href="https://wa.me/5585997893773?text=Ol%C3%A1!%20Quero%20tirar%20uma%20d%C3%BAvida." target="_blank">💬 Tirar dúvida</a>
   </div>
 </header>
 
@@ -84,6 +91,7 @@
 </nav>
 
 <main>
+  <input id="busca" type="text" placeholder="🔎 Buscar sabor..." oninput="buscar(this.value)">
   <div id="menu"></div>
 
   <section class="como">
@@ -127,12 +135,26 @@
     <div class="totais" id="totais"></div>
 
     <label class="campo">Seu nome *
-      <input type="text" id="nome" placeholder="Digite seu nome">
+      <input type="text" id="nome" placeholder="Digite seu nome" autocomplete="name">
     </label>
 
-    <label class="campo">Endereço completo *
-      <input type="text" id="endereco" placeholder="Rua, número e referência">
+    <label class="campo">CEP
+      <input type="text" id="cep" placeholder="00000-000" inputmode="numeric" autocomplete="postal-code" oninput="formatarCep(this)" onblur="buscarCep()">
+      <small id="cepStatus"></small>
     </label>
+
+    <label class="campo">Rua *
+      <input type="text" id="rua" placeholder="Preenche pelo CEP ou digita aqui" autocomplete="street-address">
+    </label>
+
+    <div class="dois">
+      <label class="campo">Número *
+        <input type="text" id="numero" placeholder="Ex: 123" inputmode="numeric">
+      </label>
+      <label class="campo">Complemento
+        <input type="text" id="complemento" placeholder="Casa, apto, referência">
+      </label>
+    </div>
 
     <label class="campo">Bairro *
       <select id="bairro">
@@ -173,6 +195,7 @@
 const WHATSAPP = "5585997893773";
 const TAXA = 3;
 const CAT = "Cat" + "upiry";
+const BAIRROS = ["Bom Jardim","Granja Lisboa","Granja Portugal"];
 
 const BORDAS = [
   ["Sem borda", 0],
@@ -222,8 +245,8 @@ const MENU = [
     ["Creme cheese",12,"Escolha ao adicionar sua pizza.","info"]
   ]},
   {id:"refrigerantes", titulo:"Refrigerantes", icone:"🥤", itens:[
-    ["Guaraná ou Pepsi 1L",8,"Informe o sabor na observação do pedido."],
-    ["Coca-Cola 1L",11,""],
+    ["Guaraná ou 【entity-Pepsi¦canonical_name=Pepsi】 1L",8,"Informe o sabor na observação do pedido."],
+    ["【entity-Coca-Cola¦canonical_name=Coca-Cola】 1L",11,""],
     ["Refrigerante 2L",15,"Informe o sabor na observação do pedido."],
     ["Refrigerante lata",6,"Informe o sabor na observação do pedido."]
   ]}
@@ -236,12 +259,17 @@ function dinheiro(valor){
   return valor.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 }
 
+function semAcento(texto){
+  return texto.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+}
+
 function montarMenu(){
   let html = "";
   MENU.forEach(function(secao,s){
-    html += '<section id="'+secao.id+'"><h2>'+secao.icone+' '+secao.titulo+'</h2><div class="grid">';
+    html += '<section class="secao" id="'+secao.id+'"><h2>'+secao.icone+' '+secao.titulo+'</h2><div class="grid">';
     secao.itens.forEach(function(item,i){
-      html += '<article class="item">';
+      const busca = semAcento(secao.titulo + " " + item[0] + " " + item[2]);
+      html += '<article class="item" data-busca="'+busca+'">';
       html += '<div class="topo"><h3>'+item[0]+'</h3><span class="preco">'+dinheiro(item[1])+'</span></div>';
       if(item[2]){ html += '<p>'+item[2]+'</p>'; }
       if(item[3] !== "info"){
@@ -260,6 +288,19 @@ function montarMenu(){
     bordasHtml += '</span><strong>'+(borda[1] ? dinheiro(borda[1]) : "Grátis")+'</strong></label>';
   });
   document.getElementById("listaBordas").innerHTML = bordasHtml;
+}
+
+function buscar(texto){
+  texto = semAcento(texto);
+  document.querySelectorAll(".item").forEach(function(card){
+    card.style.display = card.dataset.busca.includes(texto) ? "" : "none";
+  });
+  document.querySelectorAll(".secao").forEach(function(secao){
+    const visivel = Array.from(secao.querySelectorAll(".item")).some(function(card){
+      return card.style.display !== "none";
+    });
+    secao.style.display = visivel ? "" : "none";
+  });
 }
 
 function adicionar(s,i){
@@ -331,17 +372,63 @@ function atualizarCarrinho(){
     "Total: <strong>"+dinheiro(subtotal + taxa)+"</strong>";
 }
 
+function formatarCep(input){
+  let valor = input.value.replace(/\D/g,"").slice(0,8);
+  if(valor.length > 5){ valor = valor.slice(0,5) + "-" + valor.slice(5); }
+  input.value = valor;
+  if(valor.replace(/\D/g,"").length === 8){ buscarCep(); }
+}
+
+async function buscarCep(){
+  const campoCep = document.getElementById("cep");
+  const status = document.getElementById("cepStatus");
+  const cep = campoCep.value.replace(/\D/g,"");
+  if(cep.length !== 8){ return; }
+
+  status.textContent = "Buscando CEP...";
+  try{
+    const resposta = await fetch("https://viacep.com.br/ws/" + cep + "/json/");
+    const dados = await resposta.json();
+    if(dados.erro){
+      status.textContent = "CEP não encontrado. Preenche o endereço manual.";
+      return;
+    }
+    if(dados.logradouro){
+      document.getElementById("rua").value = dados.logradouro;
+    }
+    const bairroAchado = BAIRROS.find(function(bairro){
+      return semAcento(bairro) === semAcento(dados.bairro || "");
+    });
+    if(bairroAchado){
+      document.getElementById("bairro").value = bairroAchado;
+      status.textContent = "Endereço encontrado: " + (dados.bairro || "") + ", " + (dados.localidade || "") + "/" + (dados.uf || "") + ". Confere o número.";
+    }else{
+      status.textContent = "Esse CEP é de " + (dados.bairro || "outro bairro") + ". Entregamos só em Bom Jardim, Granja Lisboa e Granja Portugal.";
+    }
+    document.getElementById("numero").focus();
+  }catch(erro){
+    status.textContent = "Não consegui buscar o CEP agora. Preenche o endereço manual.";
+  }
+}
+
 function enviarPedido(){
   const nome = document.getElementById("nome").value.trim();
-  const endereco = document.getElementById("endereco").value.trim();
+  const cep = document.getElementById("cep").value.trim();
+  const rua = document.getElementById("rua").value.trim();
+  const numero = document.getElementById("numero").value.trim();
+  const complemento = document.getElementById("complemento").value.trim();
   const bairro = document.getElementById("bairro").value;
   const pagamento = document.getElementById("pagamento").value;
   const troco = document.getElementById("troco").value.trim();
   const obs = document.getElementById("obs").value.trim();
 
   if(!carrinho.length){ alert("Adicione pelo menos um item."); return; }
-  if(!nome || !endereco || !bairro || !pagamento){
-    alert("Preencha nome, endereço, bairro e pagamento.");
+  if(cep && cep.replace(/\D/g,"").length !== 8){
+    alert("Confere o CEP ou apaga ele pra preencher manual.");
+    return;
+  }
+  if(!nome || !rua || !numero || !bairro || !pagamento){
+    alert("Preencha nome, rua, número, bairro e pagamento.");
     return;
   }
 
@@ -358,13 +445,15 @@ function enviarPedido(){
   msg += "\nTaxa de entrega: "+dinheiro(TAXA);
   msg += "\n*Total: "+dinheiro(subtotal + TAXA)+"*";
   msg += "\n\n*Nome:* "+nome;
-  msg += "\n*Endereço:* "+endereco;
+  msg += "\n*Endereço:* "+rua+", "+numero;
+  if(complemento){ msg += " - "+complemento; }
   msg += "\n*Bairro:* "+bairro;
+  if(cep){ msg += "\n*CEP:* "+cep; }
   msg += "\n*Pagamento:* "+pagamento;
   if(troco){ msg += "\n*Troco para:* "+troco; }
   if(obs){ msg += "\n*Observação:* "+obs; }
 
-  window.open("https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(msg),"_blank");
+  window.open("https://wa.me/"+【entity-WHATSAPP¦canonical_name=WhatsApp】+"?text="+encodeURIComponent(msg),"_blank");
 }
 
 function abrirModal(id){
